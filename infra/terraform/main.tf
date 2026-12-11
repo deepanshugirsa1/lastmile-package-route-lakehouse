@@ -16,9 +16,9 @@ resource "random_id" "suffix" {
 }
 
 locals {
-  name   = "${var.name_prefix}-${random_id.suffix.hex}"
-  bucket = "${local.name}-lake"
-  raw    = "raw/scan_events"
+  name    = "${var.name_prefix}-${random_id.suffix.hex}"
+  bucket  = "${local.name}-lake"
+  raw     = "raw/scan_events"
   curated = "curated"
 }
 
@@ -91,17 +91,17 @@ resource "aws_glue_catalog_table" "scan_events_raw" {
   table_type    = "EXTERNAL_TABLE"
 
   parameters = {
-    classification            = "parquet"
-    "projection.enabled"      = "true"
-    "projection.dt.type"      = "date"
-    "projection.dt.format"    = "yyyy-MM-dd"
-    "projection.dt.range"     = "2026-01-01,NOW"
-    "projection.dt.interval"  = "1"
+    classification                = "parquet"
+    "projection.enabled"          = "true"
+    "projection.dt.type"          = "date"
+    "projection.dt.format"        = "yyyy-MM-dd"
+    "projection.dt.range"         = "2026-01-01,NOW"
+    "projection.dt.interval"      = "1"
     "projection.dt.interval.unit" = "DAYS"
-    "projection.hr.type"      = "integer"
-    "projection.hr.range"     = "0,23"
-    "projection.hr.digits"    = "2"
-    "storage.location.template" = "s3://${aws_s3_bucket.lake.bucket}/${local.raw}/dt=$${dt}/hr=$${hr}/"
+    "projection.hr.type"          = "integer"
+    "projection.hr.range"         = "0,23"
+    "projection.hr.digits"        = "2"
+    "storage.location.template"   = "s3://${aws_s3_bucket.lake.bucket}/${local.raw}/dt=$${dt}/hr=$${hr}/"
   }
 
   partition_keys {
@@ -122,24 +122,78 @@ resource "aws_glue_catalog_table" "scan_events_raw" {
       serialization_library = "org.apache.hadoop.hive.ql.io.parquet.serde.ParquetHiveSerDe"
     }
 
-    columns { name = "event_id"        type = "string" }
-    columns { name = "event_ts"        type = "string" }
-    columns { name = "ingested_ts"     type = "string" }
-    columns { name = "scan_type"       type = "string" }
-    columns { name = "package_id"      type = "string" }
-    columns { name = "shipment_id"     type = "string" }
-    columns { name = "route_id"        type = "string" }
-    columns { name = "stop_id"         type = "string" }
-    columns { name = "driver_id"       type = "string" }
-    columns { name = "station_code"    type = "string" }
-    columns { name = "dsp_id"          type = "string" }
-    columns { name = "promised_ts"     type = "string" }
-    columns { name = "attempt_number"  type = "int" }
-    columns { name = "success"         type = "boolean" }
-    columns { name = "failure_reason"  type = "string" }
-    columns { name = "lat"             type = "double" }
-    columns { name = "lon"             type = "double" }
-    columns { name = "source_lsn"      type = "bigint" }
+    columns {
+      name = "event_id"
+      type = "string"
+    }
+    columns {
+      name = "event_ts"
+      type = "string"
+    }
+    columns {
+      name = "ingested_ts"
+      type = "string"
+    }
+    columns {
+      name = "scan_type"
+      type = "string"
+    }
+    columns {
+      name = "package_id"
+      type = "string"
+    }
+    columns {
+      name = "shipment_id"
+      type = "string"
+    }
+    columns {
+      name = "route_id"
+      type = "string"
+    }
+    columns {
+      name = "stop_id"
+      type = "string"
+    }
+    columns {
+      name = "driver_id"
+      type = "string"
+    }
+    columns {
+      name = "station_code"
+      type = "string"
+    }
+    columns {
+      name = "dsp_id"
+      type = "string"
+    }
+    columns {
+      name = "promised_ts"
+      type = "string"
+    }
+    columns {
+      name = "attempt_number"
+      type = "int"
+    }
+    columns {
+      name = "success"
+      type = "boolean"
+    }
+    columns {
+      name = "failure_reason"
+      type = "string"
+    }
+    columns {
+      name = "lat"
+      type = "double"
+    }
+    columns {
+      name = "lon"
+      type = "double"
+    }
+    columns {
+      name = "source_lsn"
+      type = "bigint"
+    }
   }
 }
 
@@ -208,10 +262,16 @@ resource "aws_kinesis_firehose_delivery_stream" "scans" {
 
     data_format_conversion_configuration {
       input_format_configuration {
-        deserializer { open_x_json_ser_de {} }
+        deserializer {
+          open_x_json_ser_de {}
+        }
       }
       output_format_configuration {
-        serializer { parquet_ser_de { compression = "SNAPPY" } }
+        serializer {
+          parquet_ser_de {
+            compression = "SNAPPY"
+          }
+        }
       }
       schema_configuration {
         database_name = aws_glue_catalog_database.lake.name
