@@ -1,0 +1,74 @@
+{
+  "mode": "local",
+  "run_at": "2026-12-11T21:09:50.786579+00:00",
+  "raw_events": 26284,
+  "scans_after_dedupe": 26158,
+  "duplicates_collapsed": 126,
+  "rows_written": {
+    "dim_package": 5000,
+    "dim_route": 48,
+    "fct_delivery_attempt": 5850,
+    "fct_package_delivery": 5000,
+    "mart_route_day": 46
+  },
+  "headline_metrics": {
+    "packages": 5000,
+    "on_time_delivery_rate": 0.8736,
+    "attempts_per_package": 1.17,
+    "concession_rate": 0.0648
+  },
+  "quality_gate": [
+    {
+      "check": "dim_package_grain",
+      "violations": 0,
+      "blocking": true,
+      "status": "PASS",
+      "detail": "duplicate package_id"
+    },
+    {
+      "check": "fct_attempt_grain",
+      "violations": 0,
+      "blocking": true,
+      "status": "PASS",
+      "detail": "duplicate package_id+attempt_number"
+    },
+    {
+      "check": "mart_route_day_grain",
+      "violations": 0,
+      "blocking": true,
+      "status": "PASS",
+      "detail": "duplicate route_id+service_day"
+    },
+    {
+      "check": "fct_attempt_not_null",
+      "violations": 0,
+      "blocking": true,
+      "status": "PASS",
+      "detail": "null in package_id,route_id,attempted_at"
+    },
+    {
+      "check": "attempt_package_fk",
+      "violations": 0,
+      "blocking": true,
+      "status": "PASS",
+      "detail": "orphan package_id"
+    },
+    {
+      "check": "scan_type_domain",
+      "violations": 0,
+      "blocking": true,
+      "status": "PASS",
+      "detail": "unexpected scan_type"
+    },
+    {
+      "check": "otd_rate_bounds",
+      "violations": 0,
+      "blocking": true,
+      "status": "PASS",
+      "detail": "on_time_delivery_rate outside [0.0, 1.0]"
+    }
+  ],
+  "ingest_seconds": 5.4,
+  "total_seconds": 21.6,
+  "events_per_second": 1214
+}

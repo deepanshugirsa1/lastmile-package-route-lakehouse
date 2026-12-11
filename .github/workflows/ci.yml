@@ -1,0 +1,52 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  quality-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+
+      # 1. Unit tests, including the negative tests that assert the gate RAISES
+      #    on a duplicated grain, an orphan foreign key and an unknown scan type.
+      - name: tests
+        run: pytest -q
+
+      # 2. The full curation DAG end to end on a generated day of scans.
+      #    Writes evidence/local-run.json with the gate report and the metrics.
+      - name: local curation run
+        run: python scripts/demo_local.py --packages 3000 --routes 24
+
+      # 3. Prove the gate is load-bearing: corrupt the curated attempt fact the
+      #    way a bad upstream deploy would, and fail the build if it publishes.
+      - name: gate blocks a corrupted publish
+        run: python scripts/assert_gate_blocks.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evidence
+          path: evidence/
+
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - name: fmt and validate
+        working-directory: infra/terraform
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false
+          terraform validate
